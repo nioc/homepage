@@ -9,25 +9,26 @@
 
 Light, simple but attractive and customizable home page to your favorite services
 
-- [Features](#features)
-- [Installation](#installation)
-  - [From docker image](#from-docker-image)
-  - [Within an Nginx container](#within-an-nginx-container)
-  - [With an existing web server](#with-an-existing-web-server)
-- [Configuration](#configuration)
-  - [Base](#base)
-  - [Using SSO](#using-sso)
-  - [Using Nginx configuration files](#using-nginx-configuration-files)
-    - [Example: adding basic auth to whole application](#example-adding-basic-auth-to-whole-application)
-  - [Configuration GUI](#configuration-gui)
-    - [Use of page metadata](#use-of-page-metadata)
-    - [Data sanitization for proxyfied requests](#data-sanitization-for-proxyfied-requests)
-    - [Access SSO-protected applications](#access-sso-protected-applications)
-    - [External icons persistence](#external-icons-persistence)
-    - [YAML file edition](#yaml-file-edition)
-  - [Advanced styling](#advanced-styling)
-- [Versioning](#versioning)
-- [License](#license)
+- [Homepage](#homepage)
+  - [Features](#features)
+  - [Installation](#installation)
+    - [From docker image](#from-docker-image)
+    - [Within an Nginx container](#within-an-nginx-container)
+    - [With an existing web server](#with-an-existing-web-server)
+  - [Configuration](#configuration)
+    - [Base](#base)
+    - [Using SSO](#using-sso)
+    - [Using Nginx configuration files](#using-nginx-configuration-files)
+      - [Example: adding basic auth to whole application](#example-adding-basic-auth-to-whole-application)
+    - [Configuration GUI](#configuration-gui)
+      - [Use of page metadata](#use-of-page-metadata)
+      - [Data sanitization for proxyfied requests](#data-sanitization-for-proxyfied-requests)
+      - [Access SSO-protected applications](#access-sso-protected-applications)
+      - [External icons persistence](#external-icons-persistence)
+      - [YAML file edition](#yaml-file-edition)
+    - [Advanced styling](#advanced-styling)
+  - [Versioning](#versioning)
+  - [License](#license)
 
 ## Features
 
@@ -54,6 +55,7 @@ _Note: As this application doesn't handle https, you'll need to expose it behind
 ### From docker image
 
 Example of a `docker-compose.yml` file, exposing homepage on port 8080 with provided YAML files (in `/conf` folder):
+
 ```yaml
 services:
   homepage:
@@ -68,7 +70,7 @@ services:
     # - ./default.conf.template:/etc/nginx/templates/default.conf.template:ro #only if you want to customize the Nginx conf
     environment:
     - NGINX_HOST=apps.mydomain
-    # - NGINX_PORT=80 #default
+    # - NGINX_PORT=8080 #default
     # - NGINX_GZIP=off #default
     # - NGINX_SSO_GROUPS_HEADER_NAME=Remote_Groups #default
     # - NGINX_SSO_USER_HEADER_NAME=Remote_User #default
@@ -81,17 +83,19 @@ services:
 ### Within an Nginx container
 
 Unzip files from the archive into a directory (`/home/myuser/homepage` for example), you should have:
+
 - Nginx configuration templates folder: `templates`
 - builded app folder: `homepage-app`
 
 Create a `conf` folder
 
 Example of a `docker-compose.yml` file:
+
 ```yaml
 version: "3.4"
 services:
   homepage:
-    image: nginx:stable-alpine
+    image: nginx/nginx-unprivileged:alpine-slim
     container_name: homepage
     restart: always
     ports:
@@ -103,7 +107,7 @@ services:
       # - /home/myuser/homepage/files:/usr/share/nginx/html/files #required if you use locally downloaded external icons
     environment:
     - NGINX_HOST=apps.mydomain
-    - NGINX_PORT=80
+    - NGINX_PORT=8080
     - NGINX_GZIP=off
     - NGINX_SSO_GROUPS_HEADER_NAME=Remote_Groups
     - NGINX_SSO_USER_HEADER_NAME=Remote_User
@@ -159,12 +163,14 @@ For icon, use [material design name](https://pictogrammers.com/library/mdi/) or 
 If you use an SSO system, you can use it to identify the logged-in user and his or her groups.
 
 In this case, set the environment variables: `NGINX_SSO_GROUPS_HEADER_NAME` (for Authelia: `Remote_Groups`) and `NGINX_SSO_USER_HEADER_NAME` (for Authelia: `Remote_User`) and create associated YAML files:
+
 - For a basic home server with 2 users (example: John and Mary): `conf/john.yml` and `conf/mary.yml`
 - For more complex organization, use groups  (example: admin and dev): `conf/dev.yml` and `conf/admin.yml`
 
 ### Using Nginx configuration files
 
 You can enrich the Nginx configuration with files in the `/etc/nginx/conf.d/extra/` directory. Their directives will be applied according to their name:
+
 - `global-*.conf` will be applied to the entire domain,
 - `yaml-*.conf` will be applied to YAML configuration files,
 - `static-*.conf` will be applied to web files (html, js, css, images),
@@ -195,6 +201,7 @@ In order to retrieve the web page's metadata (title and icon), it is necessary t
 #### Data sanitization for proxyfied requests
 
 To avoid propagating your data (cookies, headers) during proxyfied requests, the following elements are removed:
+
 - cookies,
 - headers x-forwarded-* (for, method, proto, host, uri),
 - SSO provider-specific headers, using the `NGINX_SSO_PROVIDER` environment variable :
@@ -226,6 +233,7 @@ Please note that using proxy and file upload functions **can damage your filesys
 #### YAML file edition
 
 In order to update YAML files from the GUI, you must:
+
 - mount `/usr/share/nginx/html/conf` directory as read-write (without `:ro`) and make it writable by the Nginx group (`101`)
 - also set the `NGINX_FETCH_FILE_METHOD` variable to `PUT`.
 

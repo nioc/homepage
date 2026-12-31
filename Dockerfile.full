@@ -29,7 +29,7 @@ RUN pnpm run build
 
 ####################################
 ### serve app
-FROM nginx:stable-alpine AS server-production-stage
+FROM nginx/nginx-unprivileged:alpine-slim AS server-production-stage
 
 # set nginx conf
 COPY nginx/templates /etc/nginx/templates
@@ -39,7 +39,7 @@ COPY --from=client-build-stage /homepage-build/dist /usr/share/nginx/html/app
 
 # self document
 ENV NGINX_HOST=localhost
-ENV NGINX_PORT=80
+ENV NGINX_PORT=8080
 ENV NGINX_GZIP=off
 ENV NGINX_SSO_GROUPS_HEADER_NAME=Remote_Groups
 ENV NGINX_SSO_USER_HEADER_NAME=Remote_User
@@ -47,7 +47,7 @@ ENV NGINX_SSO_DOMAIN_REGEX=^$
 ENV NGINX_SSO_PROVIDER=authelia
 ENV NGINX_RESOLVER=127.0.0.11
 ENV NGINX_FETCH_FILE_METHOD=off
-EXPOSE 80
+EXPOSE 8080
 ARG GIT_COMMIT=unspecified
 ARG BUILD_DATE
 LABEL org.label-schema.name="homepage"
