@@ -51,6 +51,9 @@ server {
         proxy_set_header Referer "";
         proxy_pass $arg_url;
         proxy_intercept_errors on;
+        proxy_buffer_size 32k;
+        proxy_buffers 4 32k;
+        proxy_busy_buffers_size 64k;
         # remove homepage header
         proxy_set_header x-homepage-url "";
         # remove forward proxy headers
